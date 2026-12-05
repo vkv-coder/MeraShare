@@ -114,7 +114,11 @@ async function init() {
     '<option value="other">Other…</option>';
   currencySelect.value = groupCurrency;
 
-  const { data } = await supabaseClient.from('ms_group_members').select('*').eq('group_id', groupId).order('joined_at');
+  const { data, error: membersErr } = await supabaseClient.from('ms_group_members').select('*').eq('group_id', groupId).order('joined_at');
+  if (membersErr) {
+    showError(document.getElementById('errorBox'), { message: 'Could not load this group\'s members. Please reload the page.' });
+    return;
+  }
   members = data || [];
 
   const paidBySelect = document.getElementById('paidBy');

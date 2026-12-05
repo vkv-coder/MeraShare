@@ -60,7 +60,11 @@ async function init() {
   const groupCurrency = (groupRow && groupRow.base_currency) || 'INR';
   document.getElementById('amountLabel').textContent = 'Amount (' + currencySymbol(groupCurrency) + ')';
 
-  const { data } = await supabaseClient.from('ms_group_members').select('*').eq('group_id', groupId).order('joined_at');
+  const { data, error } = await supabaseClient.from('ms_group_members').select('*').eq('group_id', groupId).order('joined_at');
+  if (error) {
+    showError(document.getElementById('errorBox'), { message: 'Could not load this group\'s members. Please reload the page.' });
+    return;
+  }
   const members = data || [];
   const options = members.map(m => '<option value="' + m.id + '">' + escapeHtml(m.display_name) + '</option>').join('');
   document.getElementById('fromMember').innerHTML = options;

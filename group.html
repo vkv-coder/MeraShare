@@ -172,9 +172,10 @@ async function loadGroup() {
 }
 
 async function loadMembers() {
-  const { data } = await supabaseClient.from('ms_group_members').select('*').eq('group_id', groupId);
-  members = data || [];
+  const { data, error } = await supabaseClient.from('ms_group_members').select('*').eq('group_id', groupId);
   const el = document.getElementById('membersList');
+  if (error) { el.innerHTML = '<p class="muted">Could not load members.</p>'; return; }
+  members = data || [];
   if (members.length === 0) { el.innerHTML = '<p class="muted">No members.</p>'; return; }
   el.innerHTML = members.map(m =>
     '<div class="member-row"><span>' + escapeHtml(m.display_name) + '</span>' +
