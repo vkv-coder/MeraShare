@@ -103,7 +103,11 @@ async function init() {
   if (!groupId) { window.location.href = 'dashboard.html'; return; }
   document.getElementById('backBtn').href = 'group.html?id=' + groupId;
 
-  const { data: groupRow } = await supabaseClient.from('ms_groups').select('base_currency').eq('id', groupId).single();
+  const { data: groupRow, error: groupErr } = await supabaseClient.from('ms_groups').select('base_currency').eq('id', groupId).single();
+  if (groupErr) {
+    showError(document.getElementById('errorBox'), { message: 'Could not load this group\'s currency. Please reload the page.' });
+    return;
+  }
   groupCurrency = (groupRow && groupRow.base_currency) || 'INR';
 
   const currencySelect = document.getElementById('currency');
@@ -130,7 +134,11 @@ async function init() {
     document.getElementById('submitBtn').textContent = 'Update Expense';
 
     const { data: exp, error: expErr } = await supabaseClient.from('ms_expenses').select('*').eq('id', expenseId).single();
-    if (expErr || !exp) { window.location.href = 'group.html?id=' + groupId; return; }
+    if (expErr) {
+      showError(document.getElementById('errorBox'), { message: 'Could not load this expense. Please reload the page.' });
+      return;
+    }
+    if (!exp) { window.location.href = 'group.html?id=' + groupId; return; }
 
     document.getElementById('description').value = exp.description;
     document.getElementById('referenceNote').value = exp.reference_note || '';

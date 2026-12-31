@@ -165,7 +165,15 @@ async function deletePhoto(id, path) {
 
 async function loadGroup() {
   const { data, error } = await supabaseClient.from('ms_groups').select('*').eq('id', groupId).single();
-  if (error || !data) { window.location.href = 'dashboard.html'; return; }
+  if (error) {
+    // Only bounce home on a genuine "no such row" - any other error (network
+    // blip etc.) would otherwise look exactly like being silently kicked out
+    // of a real group.
+    if (error.code === 'PGRST116') { window.location.href = 'dashboard.html'; return; }
+    document.getElementById('groupName').textContent = 'Could not load this group';
+    return;
+  }
+  if (!data) { window.location.href = 'dashboard.html'; return; }
   document.getElementById('groupName').textContent = data.name;
   document.getElementById('inviteCode').textContent = data.invite_code;
   groupCurrency = data.base_currency || 'INR';
